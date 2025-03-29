@@ -187,9 +187,16 @@ const int bgScrollSpeed = 20;
 const int mgScrollSpeed = 40;
 const int fgScrollSpeed = 80;
 
-const int countOfNebulae = 3;
+/// Variables to balance the game
 
-const int nebulaTexturePadding = 50z;
+const int countOfNebulae = 10;
+// need to figure out an ideal interval for this
+const float nebulaeWidthSpacingMin = 3;
+const float nebulaeWidthSpacingMax = 3;
+const float nebulaeHightSpacingMin = 1;
+const float nebulaeHightSpacingMax = 2;
+
+const int nebulaTexturePadding = 50;
 const int scarfyTexturePadding = 0;
 
 #pragma endregion CONST FIELDS
@@ -240,8 +247,8 @@ int main()
         nebulae[i].SetRectangle(0,0,nebulaSprite.width/8.0,nebulaSprite.height/8.0);
 
         nebulae[i].SetPos(
-            windowWidth + ((nebulaSprite.height/8.0) * (i+1) * 2),
-            (windowHeight) - ((nebulaSprite.height/8.0) * GetRandomValue(1,3))
+            windowWidth + ((nebulaSprite.height/8.0) * (i+1) * GetRandomValue(nebulaeWidthSpacingMin, nebulaeWidthSpacingMax)),
+            (windowHeight) - ((nebulaSprite.height/8.0) * GetRandomValue(nebulaeHightSpacingMin, nebulaeHightSpacingMax))
         );
     }
 
@@ -356,7 +363,7 @@ int main()
         #pragma region NEBULA FUNCTIONALITY
 
         //update nebulae pos
-        for(int i=0; i<3; i++)
+        for(int i=0; i<countOfNebulae; i++)
         {
             UpdateNebulaData(nebulae[i], nebulaXVelocity, deltaTime);
             if(!collision)

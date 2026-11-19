@@ -15,7 +15,7 @@
                 "command": "C:/raylib/w64devkit/bin/mingw32-make.exe",
                 "args": [
                     "RAYLIB_PATH=C:/raylib/raylib",
-                    "PROJECT_NAME=${fileBasenameNoExtension}",
+                    "PROJECT_NAME=dapper",
                     "OBJS=*.cpp",
                     "BUILD_MODE=DEBUG"
                 ]
@@ -56,7 +56,7 @@
                 "command": "C:/raylib/w64devkit/bin/mingw32-make.exe",
                 "args": [
                     "RAYLIB_PATH=C:/raylib/raylib",
-                    "PROJECT_NAME=${fileBasenameNoExtension}",
+                    "PROJECT_NAME=dapper",
                     "OBJS=*.cpp"
                 ]
             },

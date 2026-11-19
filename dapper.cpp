@@ -121,6 +121,47 @@
 
     };
 
+    class Button
+    {
+        public:
+
+        Rectangle buttonRect;
+        Rectangle paddedButtonRect;
+        Vector2 buttonPos;
+
+        Color buttonFillColor;
+        Color buttonBorderColor;
+
+        int buttonPaddingValue;
+
+        public:
+
+        void SetUpButton(float xpos, float ypos, float width, float height, int paddingValue, Color fillColor, Color borderColor)
+        {
+            buttonRect.x = xpos;
+            buttonRect.y = ypos;
+            buttonRect.width = width;
+            buttonRect.height = height;
+
+            this->buttonPaddingValue = paddingValue;
+            
+            paddedButtonRect.x = buttonRect.x;
+            paddedButtonRect.y = buttonRect.y;
+
+            paddedButtonRect.width = buttonRect.width + buttonPaddingValue;
+            paddedButtonRect.height = buttonRect.height + buttonPaddingValue;
+
+            buttonFillColor = fillColor;
+            buttonBorderColor = borderColor;
+        }
+
+        void SetButtonColors(Color fillColor, Color borderColor)
+        {
+            buttonFillColor = fillColor;
+            buttonBorderColor = borderColor;
+        }
+    };
+
 #pragma endregion CUSTOM DATA TYPES
 
 #pragma region PRIVATE METHODS
@@ -166,6 +207,23 @@ void HandleScrollingTextures(float &x, int scrollSpeed, float dT, Texture2D &spr
         DrawTextureEx(sprite, texture1Vector, 0.0, 2.0, WHITE);
         DrawTextureEx(sprite, texture2Vector, 0.0, 2.0, WHITE);
 }
+
+Vector2 GetWorldPosOfRectangleWithPadding(Rectangle rect, int padding)
+{
+    Vector2 result;
+    result.x = rect.x + (padding*0.5f);
+    result.y = rect.y + (padding*0.5f);
+    return result;
+}
+
+Vector2 GetWorldPosOfRectangleCenter(Rectangle rect, Vector2 offset)
+{
+    Vector2 result;
+    result.x = rect.x + (rect.width * 0.5f) + offset.x;
+    result.y = rect.y + (rect.height * 0.5f) + offset.y;
+    return result;
+}
+
 
 #pragma endregion PRIVATE METHODS
 #pragma region CONST FIELDS
@@ -228,7 +286,17 @@ int main()
     #pragma region GAME START
 
     InitWindow(windowWidth, windowHeight, windowName);
+
     SetTargetFPS(60);
+
+    // Initialize UI Placement 
+    Vector2 endTextPlacement;
+    endTextPlacement.x = windowWidth/4;
+    endTextPlacement.y = windowHeight/2;
+
+    Vector2 buttonPlacement;
+    buttonPlacement.x = endTextPlacement.x;
+    buttonPlacement.y = endTextPlacement.y + (windowHeight*0.2f);
 
     // Initialize Textures
     Texture2D nebulaSprite = LoadTexture(nebulaSpritePath);
@@ -241,6 +309,12 @@ int main()
     
     AnimData nebulae[countOfNebulae]{};
 
+    // Initialize UI
+
+    Button retryButton;
+    retryButton.SetUpButton(buttonPlacement.x, buttonPlacement.y, windowWidth * 0.3f, windowHeight*0.1f, 10 ,SKYBLUE, BLUE);
+
+    // Initialize Nebulae
     for(int i=0; i<countOfNebulae; i++)
     {
         nebulae[i].SetTexturePaddingValue(nebulaTexturePadding);
@@ -287,45 +361,7 @@ int main()
 
         #pragma endregion BG/MG/FG FUNCTIONALITY
 
-        #pragma region WIN OR LOSE CONDITION
-
-        for(AnimData nebula : nebulae)
-        {
-            Rectangle nebRect {
-                nebula.GetPos().x + nebulaTexturePadding,
-                nebula.GetPos().y + nebulaTexturePadding,
-                nebula.GetPaddedRectangle().width,
-                nebula.GetPaddedRectangle().height
-            };
-
-            Rectangle scarfyRect {
-                scarfyData.GetPos().x,
-                scarfyData.GetPos().y,
-                scarfyData.GetPaddedRectangle().width,
-                scarfyData.GetPaddedRectangle().height
-            };
-
-            if(CheckCollisionRecs(nebRect, scarfyRect))
-            {
-                collision = true;
-            }
-
-            if(collision)
-                break;
-        }
-
-        if(collision)
-        {
-            DrawText(gameOverText, windowWidth/4, windowHeight/2, 40, RED);
-        }
-
-
-        if(scarfyData.GetPos().x >= finishLine && !collision)
-        {
-            DrawText(gameWonText, windowWidth/4, windowHeight/2, 40, GREEN);
-        }
-
-        #pragma endregion WIN OR LOSE CONDITION
+        
 
         #pragma region SCARFY FUNCTIONALITY
 
@@ -373,6 +409,70 @@ int main()
         finishLine += nebulaXVelocity * deltaTime;
 
         #pragma endregion NEBULAE FUNCTIONALITY
+
+
+        #pragma region WIN OR LOSE CONDITION
+
+        for(AnimData nebula : nebulae)
+        {
+            Rectangle nebRect {
+                nebula.GetPos().x + nebulaTexturePadding,
+                nebula.GetPos().y + nebulaTexturePadding,
+                nebula.GetPaddedRectangle().width,
+                nebula.GetPaddedRectangle().height
+            };
+
+            Rectangle scarfyRect {
+                scarfyData.GetPos().x,
+                scarfyData.GetPos().y,
+                scarfyData.GetPaddedRectangle().width,
+                scarfyData.GetPaddedRectangle().height
+            };
+
+            if(CheckCollisionRecs(nebRect, scarfyRect))
+            {
+                collision = true;
+            }
+
+            if(collision)
+                break;
+        }
+
+        #pragma endregion WIN OR LOSE CONDITION
+
+
+        #pragma region UI RENDERING
+        
+        if(collision)
+        {
+            Vector2 buttonCentered = GetWorldPosOfRectangleWithPadding(retryButton.paddedButtonRect, retryButton.buttonPaddingValue);
+            retryButton.buttonRect.x = buttonCentered.x;
+            retryButton.buttonRect.y = buttonCentered.y;
+            
+            DrawText(gameOverText, endTextPlacement.x, endTextPlacement.y, 40, RED);
+            DrawRectangle(retryButton.paddedButtonRect.x, retryButton.paddedButtonRect.y, 
+                retryButton.paddedButtonRect.width,
+                retryButton.paddedButtonRect.height,
+                DARKBROWN);
+            DrawRectangle(retryButton.buttonRect.x, retryButton.buttonRect.y, 
+                retryButton.buttonRect.width,
+                retryButton.buttonRect.height,
+                RED);
+            Vector2 textOffset;
+            textOffset.x = -25;
+            textOffset.y = -10;
+            Vector2 retryTextPos = GetWorldPosOfRectangleCenter(retryButton.paddedButtonRect, textOffset);
+            DrawText("Retry", retryTextPos.x, retryTextPos.y, 20, YELLOW);
+            
+        }
+
+
+        if(scarfyData.GetPos().x >= finishLine && !collision)
+        {
+            DrawText(gameWonText, windowWidth/4, windowHeight/2, 40, GREEN);
+        }
+        
+        #pragma endregion UI RENDERING
 
         EndDrawing();
     }

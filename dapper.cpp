@@ -131,6 +131,7 @@
 
         Color buttonFillColor;
         Color buttonBorderColor;
+        Color buttonTextColor;
 
         int buttonPaddingValue;
 
@@ -155,14 +156,48 @@
             buttonBorderColor = borderColor;
         }
 
-        void SetButtonColors(Color fillColor, Color borderColor)
+        void SetButtonColors(Color fillColor, Color borderColor, Color textColor)
         {
             buttonFillColor = fillColor;
             buttonBorderColor = borderColor;
+            buttonTextColor = textColor;
         }
     };
 
 #pragma endregion CUSTOM DATA TYPES
+
+#pragma region CONST FIELDS
+
+int windowDimensions[2] = {300,500};
+int windowHeight = windowDimensions[0];
+int windowWidth = windowDimensions[1];
+const char windowName[] = "DapperDasher";
+const char scarfySpritePath[] = "textures/scarfy.png";
+const char nebulaSpritePath[] = "textures/12_nebula_spritesheet.png";
+const char bgSpritePath[] = "textures/far-buildings.png";
+const char mgSpritePath[] = "textures/back-buildings.png";
+const char fgSpritePath[] = "textures/foreground.png";
+const char gameOverText[] = "Game Over!";
+const char gameWonText[] = "You Win!";
+
+const int gravity = 1000;
+const int bgScrollSpeed = 20;
+const int mgScrollSpeed = 40;
+const int fgScrollSpeed = 80;
+
+/// Variables to balance the game
+
+const int countOfNebulae = 10;
+// need to figure out an ideal interval for this
+const float nebulaeWidthSpacingMin = 3;
+const float nebulaeWidthSpacingMax = 3;
+const float nebulaeHightSpacingMin = 1;
+const float nebulaeHightSpacingMax = 2;
+
+const int nebulaTexturePadding = 50;
+const int scarfyTexturePadding = 0;
+
+#pragma endregion CONST FIELDS
 
 #pragma region PRIVATE METHODS
 
@@ -224,41 +259,84 @@ Vector2 GetWorldPosOfRectangleCenter(Rectangle rect, Vector2 offset)
     return result;
 }
 
+void ShowRetryButton(Button &retryButton)
+{
+    DrawRectangle(retryButton.paddedButtonRect.x, retryButton.paddedButtonRect.y,
+                  retryButton.paddedButtonRect.width,
+                  retryButton.paddedButtonRect.height,
+                  retryButton.buttonBorderColor);
+    DrawRectangle(retryButton.buttonRect.x, retryButton.buttonRect.y,
+                  retryButton.buttonRect.width,
+                  retryButton.buttonRect.height,
+                  retryButton.buttonFillColor);
+    Vector2 textOffset;
+    textOffset.x = -25;
+    textOffset.y = -10;
+    Vector2 retryTextPos = GetWorldPosOfRectangleCenter(retryButton.paddedButtonRect, textOffset);
+    DrawText("Retry", retryTextPos.x, retryTextPos.y, 20, retryButton.buttonTextColor);
+}
+
+bool CheckRetryButtonClick(Button &retryButton)
+{
+    Vector2 mousePosition = GetMousePosition();
+    bool isHovering = CheckCollisionPointRec(mousePosition, retryButton.paddedButtonRect);
+
+    if(isHovering)
+    {
+        retryButton.SetButtonColors(RED, DARKPURPLE, YELLOW);
+
+        if(IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+        {
+            retryButton.SetButtonColors(DARKBLUE, DARKPURPLE, GOLD);
+        }
+
+        if(IsMouseButtonReleased(MOUSE_LEFT_BUTTON))
+        {
+            retryButton.SetButtonColors(RED, DARKBROWN, YELLOW);
+            ShowRetryButton(retryButton);
+            return true;
+        }
+        else
+        {
+            ShowRetryButton(retryButton);
+            return false;
+        }
+
+    }
+    return false;
+}
+
+void InitializeScarfyData(AnimData &scarfyData, Texture2D &scarfySprite)
+{
+    scarfyData.SetTexturePaddingValue(scarfyTexturePadding);
+    scarfyData.SetRectangle(0, 0, scarfySprite.width / 6.0, scarfySprite.height);
+    scarfyData.SetPos(windowWidth / 2.0 - scarfyData.GetRectangle().width / 2.0, windowHeight - scarfyData.GetRectangle().height);
+    scarfyData.SetFrame(0);
+    scarfyData.SetUpdateTime(1.0 / 12.0);
+    scarfyData.SetRunningTime(0.0);
+}
+
+void ShuffleNebulae(AnimData nebulae[10], Texture2D &nebulaSprite)
+{
+    for (int i = 0; i < countOfNebulae; i++)
+    {
+        nebulae[i].SetTexturePaddingValue(nebulaTexturePadding);
+        nebulae[i].SetRectangle(0, 0, nebulaSprite.width / 8.0, nebulaSprite.height / 8.0);
+
+        nebulae[i].SetPos(
+            windowWidth + ((nebulaSprite.height / 8.0) * (i + 1) * GetRandomValue(nebulaeWidthSpacingMin, nebulaeWidthSpacingMax)),
+            (windowHeight) - ((nebulaSprite.height / 8.0) * GetRandomValue(nebulaeHightSpacingMin, nebulaeHightSpacingMax)));
+    }
+}
+
 
 #pragma endregion PRIVATE METHODS
-#pragma region CONST FIELDS
 
-const int windowDimensions[2] = {300,500};
-const int windowHeight = windowDimensions[0];
-const int windowWidth = windowDimensions[1];
-const char windowName[] = "DapperDasher";
-const char scarfySpritePath[] = "textures/scarfy.png";
-const char nebulaSpritePath[] = "textures/12_nebula_spritesheet.png";
-const char bgSpritePath[] = "textures/far-buildings.png";
-const char mgSpritePath[] = "textures/back-buildings.png";
-const char fgSpritePath[] = "textures/foreground.png";
-const char gameOverText[] = "Game Over!";
-const char gameWonText[] = "You Win!";
-
-const int gravity = 1000;
-const int bgScrollSpeed = 20;
-const int mgScrollSpeed = 40;
-const int fgScrollSpeed = 80;
-
-/// Variables to balance the game
-
-const int countOfNebulae = 10;
-// need to figure out an ideal interval for this
-const float nebulaeWidthSpacingMin = 3;
-const float nebulaeWidthSpacingMax = 3;
-const float nebulaeHightSpacingMin = 1;
-const float nebulaeHightSpacingMax = 2;
-
-const int nebulaTexturePadding = 50;
-const int scarfyTexturePadding = 0;
-
-#pragma endregion CONST FIELDS
 #pragma region MAIN METHOD
+
+void ShuffleNebulae(AnimData nebulae[10], Texture2D &nebulaSprite);
+
+void InitializeScarfyData(AnimData &scarfyData, Texture2D &scarfySprite);
 
 int main()
 {
@@ -315,16 +393,7 @@ int main()
     retryButton.SetUpButton(buttonPlacement.x, buttonPlacement.y, windowWidth * 0.3f, windowHeight*0.1f, 10 ,SKYBLUE, BLUE);
 
     // Initialize Nebulae
-    for(int i=0; i<countOfNebulae; i++)
-    {
-        nebulae[i].SetTexturePaddingValue(nebulaTexturePadding);
-        nebulae[i].SetRectangle(0,0,nebulaSprite.width/8.0,nebulaSprite.height/8.0);
-
-        nebulae[i].SetPos(
-            windowWidth + ((nebulaSprite.height/8.0) * (i+1) * GetRandomValue(nebulaeWidthSpacingMin, nebulaeWidthSpacingMax)),
-            (windowHeight) - ((nebulaSprite.height/8.0) * GetRandomValue(nebulaeHightSpacingMin, nebulaeHightSpacingMax))
-        );
-    }
+    ShuffleNebulae(nebulae, nebulaSprite);
 
     float finishLine {nebulae[countOfNebulae-1].GetPos().x};
 
@@ -335,14 +404,15 @@ int main()
     Texture2D scarfySprite = LoadTexture(scarfySpritePath);
 
     AnimData scarfyData {};
-    scarfyData.SetTexturePaddingValue(scarfyTexturePadding);
-    scarfyData.SetRectangle(0,0,scarfySprite.width/6.0,scarfySprite.height);
-    scarfyData.SetPos(windowWidth/2.0 - scarfyData.GetRectangle().width/2.0, windowHeight - scarfyData.GetRectangle().height);
-    scarfyData.SetFrame(0);
-    scarfyData.SetUpdateTime(1.0/12.0);
-    scarfyData.SetRunningTime(0.0);
+    InitializeScarfyData(scarfyData, scarfySprite);
 
-    #pragma endregion GAME START
+    bool isRetryButtonClicked = false;
+
+    Vector2 buttonCentered = GetWorldPosOfRectangleWithPadding(retryButton.paddedButtonRect, retryButton.buttonPaddingValue);
+            retryButton.buttonRect.x = buttonCentered.x;
+            retryButton.buttonRect.y = buttonCentered.y;
+
+#pragma endregion GAME START
 
     #pragma region GAME LOOP
 
@@ -444,25 +514,21 @@ int main()
         #pragma region UI RENDERING
         
         if(collision)
-        {
-            Vector2 buttonCentered = GetWorldPosOfRectangleWithPadding(retryButton.paddedButtonRect, retryButton.buttonPaddingValue);
-            retryButton.buttonRect.x = buttonCentered.x;
-            retryButton.buttonRect.y = buttonCentered.y;
-            
+        {   
             DrawText(gameOverText, endTextPlacement.x, endTextPlacement.y, 40, RED);
-            DrawRectangle(retryButton.paddedButtonRect.x, retryButton.paddedButtonRect.y, 
-                retryButton.paddedButtonRect.width,
-                retryButton.paddedButtonRect.height,
-                DARKBROWN);
-            DrawRectangle(retryButton.buttonRect.x, retryButton.buttonRect.y, 
-                retryButton.buttonRect.width,
-                retryButton.buttonRect.height,
-                RED);
-            Vector2 textOffset;
-            textOffset.x = -25;
-            textOffset.y = -10;
-            Vector2 retryTextPos = GetWorldPosOfRectangleCenter(retryButton.paddedButtonRect, textOffset);
-            DrawText("Retry", retryTextPos.x, retryTextPos.y, 20, YELLOW);
+            retryButton.SetButtonColors(RED, DARKBROWN, YELLOW);
+            ShowRetryButton(retryButton);
+            
+            isRetryButtonClicked = CheckRetryButtonClick(retryButton);
+
+            if(isRetryButtonClicked)
+            {
+                InitializeScarfyData(scarfyData, scarfySprite);
+                ShuffleNebulae(nebulae, nebulaSprite);
+                finishLine = nebulae[countOfNebulae-1].GetPos().x;
+                collision = false;
+                isRetryButtonClicked = false;
+            }
             
         }
 
@@ -470,6 +536,17 @@ int main()
         if(scarfyData.GetPos().x >= finishLine && !collision)
         {
             DrawText(gameWonText, windowWidth/4, windowHeight/2, 40, GREEN);
+            retryButton.SetButtonColors(RED, DARKBROWN, YELLOW);
+            ShowRetryButton(retryButton);
+            isRetryButtonClicked = CheckRetryButtonClick(retryButton);
+
+            if(isRetryButtonClicked)
+            {
+                InitializeScarfyData(scarfyData, scarfySprite);
+                ShuffleNebulae(nebulae, nebulaSprite);
+                finishLine = nebulae[countOfNebulae-1].GetPos().x;
+                isRetryButtonClicked = false;
+            }
         }
         
         #pragma endregion UI RENDERING
@@ -491,6 +568,7 @@ int main()
 
     #pragma endregion GAME END
 }
+
 
 #pragma endregion MAIN METHOD
 
